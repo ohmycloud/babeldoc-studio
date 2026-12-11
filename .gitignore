@@ -1,0 +1,12 @@
+.nsh/
+target/
+engine/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+dist/
+tmp/
+output/
+.env
+.env.*
+!.env.example

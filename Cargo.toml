@@ -1,0 +1,41 @@
+[package]
+name = "nsh-app-babeldoc-studio"
+version = "0.2.0"
+edition = "2024"
+publish = false
+description = "A native NSH desktop workspace for BabelDOC PDF translation"
+rust-version = "1.97"
+
+[workspace]
+
+[dependencies]
+nsh-core = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080" }
+nsh-base = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+env_logger = "0.11"
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+url = "2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nsh-platform-linux = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nsh-platform-macos = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+nsh-platform-windows = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+
+[dev-dependencies]
+nsh-engine = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+nsh-testing = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+
+[profile.dev]
+debug = 1
+
+[lints.clippy]
+dbg_macro = "warn"
