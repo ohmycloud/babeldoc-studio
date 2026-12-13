@@ -146,6 +146,22 @@ def translate_editable(request):
     translate_archive(request, emit, cancelled=cancelled)
 
 
+def pdf_progress_stage(event):
+    """Keep part-local counts distinct from the engine's whole-book percentage."""
+    stage = event.get("stage", "正在翻译")
+    labels = {"Automatic Term Extraction": "自动提取术语",
+              "Translate Paragraphs": "翻译正文",
+              "Typesetting": "排版"}
+    label = labels.get(stage, stage)
+    part, parts = event.get("part_index"), event.get("total_parts")
+    if isinstance(part, int) and isinstance(parts, int) and parts > 1:
+        label = f"第 {part}/{parts} 段 · {label}"
+    current, total = event.get("stage_current", 0), event.get("stage_total", 0)
+    if isinstance(current, (int, float)) and isinstance(total, (int, float)) and total > 0:
+        label += f"（本阶段 {min(100, max(0, current / total * 100)):.0f}%）"
+    return label
+
+
 async def translate(request):
     from babeldoc.format.pdf.high_level import async_translate, init
     from babeldoc.format.pdf.translation_config import TranslationConfig
@@ -192,7 +208,7 @@ async def translate(request):
     async for event in async_translate(config):
         kind = event.get("type")
         if kind in ("progress_start", "progress_update", "progress_end"):
-            emit("progress", stage=event.get("stage", "正在翻译"),
+            emit("progress", stage=pdf_progress_stage(event),
                  progress=event.get("overall_progress"),
                  current=event.get("stage_current", 0), total=event.get("stage_total", 0))
         elif kind == "error":

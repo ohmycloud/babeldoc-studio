@@ -19,7 +19,11 @@ fi
 sh ./scripts/build-provider-icons.sh
 if [ "$profile" = release ]; then cargo build --release; else cargo build; fi
 ./scripts/build-icon.sh
-bundle="$project_dir/dist/BabelDOC Studio.app"
+dist_dir=${BABELDOC_DIST_DIR:-$project_dir/dist}
+mkdir -p "$dist_dir"
+dist_dir=$(CDPATH= cd -- "$dist_dir" && pwd)
+bundle="$dist_dir/BabelDOC Studio.app"
+export BABELDOC_BUNDLE_DIR="$bundle"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp scripts/start-qwen.command "$bundle/Contents/Resources/start-qwen.command"
 chmod +x "$bundle/Contents/Resources/start-qwen.command"
@@ -39,9 +43,10 @@ if [ "$bundle_engine" = true ]; then
   mkdir -p "$bundle/Contents/Resources/licenses"
   engine/.venv/bin/python - <<'PY'
 import importlib.metadata
+import os
 import json
 from pathlib import Path
-root = Path('dist/BabelDOC Studio.app/Contents/Resources/licenses')
+root = Path(os.environ['BABELDOC_BUNDLE_DIR']) / 'Contents/Resources/licenses'
 packages = []
 for distribution in importlib.metadata.distributions():
     name = distribution.metadata['Name']
@@ -61,8 +66,9 @@ PY
   cargo metadata --format-version 1 --locked > "$bundle/Contents/Resources/cargo-metadata.json"
   engine/.venv/bin/python - <<'PY'
 import json
+import os
 from pathlib import Path
-root = Path('dist/BabelDOC Studio.app/Contents/Resources')
+root = Path(os.environ['BABELDOC_BUNDLE_DIR']) / 'Contents/Resources'
 metadata = json.loads((root / 'cargo-metadata.json').read_text())
 packages = []
 for package in metadata['packages']:
@@ -92,7 +98,7 @@ cat > "$bundle/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIconFile</key><string>AppIcon.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.2.0</string>
-<key>CFBundleVersion</key><string>16</string>
+<key>CFBundleVersion</key><string>18</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
@@ -105,9 +111,9 @@ if [ "$make_dmg" = true ]; then
   trap 'rm -rf "$stage"' EXIT HUP INT TERM
   ditto "$bundle" "$stage/BabelDOC Studio.app"
   ln -s /Applications "$stage/Applications"
-  hdiutil create -volname 'BabelDOC Studio' -srcfolder "$stage" -ov -format UDZO "$project_dir/dist/BabelDOC-Studio-0.2.0.dmg"
+  hdiutil create -volname 'BabelDOC Studio' -srcfolder "$stage" -ov -format UDZO "$dist_dir/BabelDOC-Studio-0.2.0.dmg"
   (
-    cd "$project_dir/dist"
+    cd "$dist_dir"
     shasum -a 256 BabelDOC-Studio-0.2.0.dmg > BabelDOC-Studio-0.2.0.dmg.sha256
   )
 fi

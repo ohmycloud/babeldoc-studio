@@ -321,6 +321,11 @@ fn translate(s: Workspace) -> impl IntoElement {
                                 move |v| s.settings.update(|s| s.auto_glossary = v),
                             ))),
                     )
+                    .child(when(move || s.settings.with(|v| v.auto_glossary), move || {
+                        view().gap_2()
+                            .child(ui::caption("自动术语提取会在正文翻译前额外调用模型；长书使用本地大模型时可能耗时较长。可取消勾选以跳过，已导入的 CSV 术语表仍会用于翻译。修改仅对下次任务生效。"))
+                            .child(ui::button("配置独立术语模型", ButtonKind::Quiet, move || s.page.set(2)))
+                    }))
                     .child(
                         view().gap_2().child(ui::caption("输出文件夹")).child(
                             view()
@@ -433,7 +438,7 @@ fn translate(s: Workspace) -> impl IntoElement {
                         view()
                             .flex_row()
                             .child(ui::caption(move || s.stage.get()).flex_1())
-                            .child(ui::caption(move || format!("{:.0}%", s.progress.get()))),
+                            .child(ui::caption(move || format!("整本进度 {:.0}%", s.progress.get()))),
                     )
                     .child(when(
                         move || s.result.with(|r| !r.is_empty()),
@@ -498,6 +503,7 @@ fn settings(s: Workspace) -> impl IntoElement {
             .child(when(move || s.settings.with(|v| Provider::for_url(&v.base_url) == Provider::LocalQwen), move || {
                 view().gap_2()
                     .child(ui::caption("已下载的模型从 Hugging Face 本地缓存加载，不重复下载。启动脚本使用单独安装的 lamq；关闭其终端窗口会停止模型服务。"))
+                    .child(ui::caption("此 35B 量化模型的权重约 14.7 GB，加载后还需推理缓存。活动监视器中的 Python 3.14 是模型服务，Python 3.12 是 PDF 引擎；降低 PDF 分段页数不会释放模型权重。术语提取可改用较小的独立模型，以减少额外推理耗时。"))
                     .child(ui::button("打开千问启动脚本", ButtonKind::Secondary, move || s.open_qwen_launcher()))
             }))
             .child(ui::field("API 地址", ui::input("API 地址", "服务控制台的 Base URL", move || s.settings.with(|v| v.base_url.clone()), move |v| s.set_service(v))))
@@ -653,7 +659,7 @@ fn history(s: Workspace) -> View {
             },
         ))
         .child(
-            virtual_list(
+            list(
                 move || s.jobs.with(Vec::len),
                 move |at| {
                     dynamic(move || {

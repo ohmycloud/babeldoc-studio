@@ -1,12 +1,12 @@
 # BabelDOC Studio 0.2
 
-使用 **nsh + Rust** 构建的中文原生桌面应用。macOS 使用 AppKit，无 Tauri、WebView 或 Node 前端运行时。PDF 使用 BabelDOC 0.8.1 引擎；DOCX / EPUB 使用独立的容器文本翻译链路。
+使用 **nsh + Rust** 构建的中文文档翻译应用，包含桌面工作空间及 iOS、Android、Web、Linux 共享客户端。macOS 使用 AppKit，无 Tauri、WebView 或 Node 前端运行时。PDF 使用 BabelDOC 0.8.1 引擎；DOCX / EPUB 使用独立的容器文本翻译链路。
 
-锁定 [nsh 主分支提交 de5c273](https://github.com/longbridge/nsh/commit/de5c273e2c8e59e6bd6a67f064df2f572d43c080)（workspace 版本 0.8.0，2026-12-03 核验 HEAD），所有 nsh crate 使用同一提交。当前安装包为 0.2.0 build 16。
+升级到 [nsh 最新正式版 0.9.0](https://github.com/longbridge/nsh/releases/tag/v0.9.0)，所有 nsh crate 由 Cargo.lock 锁定到同一版本。当前安装包为 0.2.0 build 18。多端运行方式与功能范围见 [平台说明](docs/platforms.md)。
 
 ## 直接使用
 
-本机已生成 `dist/BabelDOC Studio.app` 和 `dist/BabelDOC-Studio-0.2.0.dmg`，适用于 **macOS Apple Silicon**。DMG 内可将应用拖入 Applications。
+本机已生成 `dist/build-18/BabelDOC Studio.app` 和 `dist/build-18/BabelDOC-Studio-0.2.0.dmg`，适用于 **macOS Apple Silicon**。DMG 内可将应用拖入 Applications。
 
 打包版本包含独立 Python 3.12 和全部 Python 依赖，不需要本机安装 Python、uv 或保留源码目录。首次 PDF 翻译仍可能下载布局模型和字体资源。当前使用本地 ad-hoc 签名，尚未使用 Apple Developer ID 签名和公证，不能视为已经公开发行的安装包。
 
@@ -203,3 +203,15 @@ Ollama 测试默认跳过，仅在设置 `BABELDOC_RUN_OLLAMA=1` 时请求本机
 BabelDOC 0.8.1 在分段翻译且保留未选页时，会把不含选中页的分段送入解析器，导致空页面断言。应用现在将这些未翻译区域并入相邻的有效分段，保留全书页序及未选页原文，每个分段都至少含一个选中页。包含未选页的物理分段可能大于设置页数；实际参与翻译的页仍受原分段范围限制。仅导出所选页的模式继续使用引擎自身的跳过逻辑；整个范围越界时显示 PDF 总页数和可理解的错误。
 
 已用 Production_Rust_mini_eBook.pdf（137 页）、本地千问和原配置验证第 2–5 页，生成单语与双语全书。单语版文本变化页恰好为 2、3、4、5，其余页文本与原文一致。本次复用了先前任务的翻译缓存，耗时不能代表首次翻译速度。目录页仍存在换行和文字拥挤，尚需排版优化。
+
+
+### 自动术语提取与本地模型资源
+
+build 17 将自动术语提取显示为中文，并区分整本进度、分段编号、本阶段百分比和段落计数。`352/473` 是当前分段的段落计数，不是模型请求数；引擎按页合并短段落后请求模型。整本进度是阶段加权值，不是剩余时间估计。
+
+本地 Qwen4 35B 14.7 GB 模型由独立的 Python 3.14 / lamq 服务加载，权重和推理缓存占用的内存与 PDF Python 3.12 进程分开。减少 PDF 分段页数或关闭术语提取不会卸载模型权重。长书可取消“自动提取术语”以省去额外推理，导入的 CSV 术语仍有效；也可配置较小的独立术语模型。额外加载另一个本地模型可能增加总内存，需按设备容量选择。配置变化仅用于下一次任务，不影响正在执行的任务。
+
+为保留正在运行的安装包，可用 `BABELDOC_DIST_DIR="$PWD/dist/build-17" ./scripts/build-app.sh --release --dmg` 输出到另一个目录。当前任务结束后再退出旧应用并打开新版。
+
+
+多端入口和服务部署见 [多端构建与运行](docs/platforms.md)。

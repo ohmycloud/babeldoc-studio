@@ -28,4 +28,6 @@ fn main() -> impl std::process::Termination {
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-compile_error!("BabelDOC Studio requires macOS, Windows or Linux.");
+fn main() {
+    eprintln!("Use nsh run / nsh package for iOS, Android and Web hosts.");
+}

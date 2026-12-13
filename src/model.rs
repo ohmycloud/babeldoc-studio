@@ -7,7 +7,8 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
 pub(crate) const PROJECT_ROOT: &str = env!("CARGO_MANIFEST_DIR");
-pub(crate) const OLLAMA_URL: &str = "http://127.0.0.1:11434/v1";
+#[cfg(test)]
+pub(crate) use crate::provider::OLLAMA_URL;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

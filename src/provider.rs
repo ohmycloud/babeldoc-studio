@@ -1,5 +1,8 @@
 //! OpenAI-compatible services share one translation path, including local servers.
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 use std::collections::HashMap;
+
+pub(crate) const OLLAMA_URL: &str = "http://127.0.0.1:11434/v1";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Provider {
@@ -63,7 +66,7 @@ impl Provider {
             Self::SiliconFlow => "https://api.siliconflow.cn/v1",
             Self::OpenRouter => "https://openrouter.ai/api/v1",
             Self::Gemini => "https://generativelanguage.googleapis.com/v1beta/openai",
-            Self::Ollama => crate::model::OLLAMA_URL,
+            Self::Ollama => OLLAMA_URL,
             Self::LocalQwen => "http://127.0.0.1:8088/v1",
             Self::Custom => "",
         }
@@ -110,6 +113,7 @@ impl Provider {
         }
     }
 
+    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
     pub fn hint(self) -> &'static str {
         match self {
             Self::Ollama => {
@@ -141,9 +145,11 @@ pub(crate) fn endpoint(url: &str) -> String {
 }
 
 /// Keys belong to an endpoint for this process only; never serialize this type.
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 #[derive(Default)]
 pub(crate) struct Credentials(HashMap<String, String>);
 
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 impl Credentials {
     pub fn remember(&mut self, url: &str, key: &str) {
         let url = endpoint(url);
@@ -177,6 +183,7 @@ mod tests {
         assert!(Provider::DashScope.requires_key());
     }
 
+    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
     #[test]
     fn credentials_are_scoped_to_the_entire_endpoint_and_can_be_cleared() {
         let mut keys = Credentials::default();
@@ -200,7 +207,7 @@ mod tests {
             Provider::Custom
         );
         assert_eq!(
-            Provider::for_url(crate::model::OLLAMA_URL),
+            Provider::for_url("http://127.0.0.1:11434/v1"),
             Provider::Ollama
         );
     }

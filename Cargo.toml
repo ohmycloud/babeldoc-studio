@@ -9,33 +9,41 @@ rust-version = "1.97"
 [workspace]
 
 [dependencies]
-nsh-core = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080" }
-nsh-base = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
-env_logger = "0.11"
-anyhow = "1"
+nsh-core = { version = "0.9" }
+nsh-base = { version = "0.9", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-dirs = "6"
 url = "2"
 
-[target.'cfg(unix)'.dependencies]
+[target.'cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))'.dependencies]
+anyhow = "1"
+dirs = "6"
+env_logger = "0.11"
+
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
 libc = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-nsh-platform-linux = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+nsh-platform-linux = { version = "0.9", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-nsh-platform-macos = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+nsh-platform-macos = { version = "0.9", default-features = false }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-nsh-platform-windows = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+nsh-platform-windows = { version = "0.9", default-features = false }
 
-[dev-dependencies]
-nsh-engine = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
-nsh-testing = { git = "https://github.com/longbridge/nsh", rev = "de5c273e2c8e59e6bd6a67f064df2f572d43c080", default-features = false }
+[target.'cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))'.dev-dependencies]
+nsh-engine = { version = "0.9", default-features = false }
+nsh-testing = { version = "0.9", default-features = false }
 
 [profile.dev]
 debug = 1
 
 [lints.clippy]
 dbg_macro = "warn"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "EventTarget", "HtmlInputElement", "FileList", "File", "Blob"] }

@@ -1,12 +1,23 @@
 //! Native BabelDOC workspace, built with NSH and a managed engine process.
+mod remote;
+pub use remote::RemoteApp;
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+pub use remote::RemoteApp as App;
+
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod model;
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod persistence;
 mod provider;
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod screens;
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod state;
 mod ui;
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 mod worker;
 
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -17,6 +28,7 @@ fn native(registry: &mut Registry) {
 }
 
 /// The document translation workspace.
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 #[component]
 pub fn App() -> impl IntoElement {
     nsh_core::element::desktop::window()
@@ -43,7 +55,10 @@ pub fn App() -> impl IntoElement {
         })
 }
 
-#[cfg(test)]
+#[cfg(all(
+    test,
+    any(target_os = "macos", target_os = "linux", target_os = "windows")
+))]
 mod tests {
     use super::*;
     use nsh_engine::{EngineConfig, Root};
@@ -54,6 +69,29 @@ mod tests {
         nsh_core::element::desktop::window().id("main").content(|| {
             screens::workspace(state::Workspace::isolated(persistence::Saved::default()))
         })
+    }
+
+    #[test]
+    fn remote_client_requires_a_document_before_uploading() -> Result<(), String> {
+        let mut app = Headless::start(EngineConfig::new(Root::of::<RemoteApp>()))
+            .map_err(|error| error.to_string())?;
+        app.wait_for("翻译服务地址")?;
+        app.wait_for("服务令牌")?;
+        app.press("开始翻译")?;
+        app.wait_for("请先选择文档")?;
+        Ok(())
+    }
+
+    #[test]
+    fn term_guidance_opens_existing_model_configuration() -> Result<(), String> {
+        let mut app = Headless::start(EngineConfig::new(Root::of::<TestApp>()))
+            .map_err(|error| error.to_string())?;
+        app.wait_for("配置独立术语模型")?;
+        app.press("配置独立术语模型")?;
+        app.wait_for("使用独立术语提取模型")?;
+        app.wait_for("术语 API 地址")
+            .expect_err("opening settings must not enable a second model");
+        Ok(())
     }
 
     #[test]

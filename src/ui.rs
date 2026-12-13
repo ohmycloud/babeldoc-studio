@@ -100,6 +100,7 @@ pub(crate) fn heading(label: &'static str) -> Text {
         .role(AccessibilityRole::Header)
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 pub(crate) fn panel() -> View {
     view()
         .p(px(24.0))
@@ -117,6 +118,8 @@ fn downward_select(label: &'static str, content: impl IntoElement) -> SelectElem
     const MARGIN: f32 = 8.0;
     const MAX_HEIGHT: f32 = 320.0;
     const MIN_ROOM: f32 = 180.0;
+    // Reserve search-field and popup padding as well as the scrollable rows.
+    const LIST_CHROME: f32 = 40.0;
     let anchor = element_ref();
     let open = signal(false);
     let bottom = signal(0.0_f32);
@@ -179,6 +182,10 @@ fn downward_select(label: &'static str, content: impl IntoElement) -> SelectElem
                 .max_h(move || px(available()))
                 .shadow_md()
         })
+        .list_style(move |s| {
+            s.min_h(px(0.0))
+                .max_h(move || px((available() - LIST_CHROME).max(0.0)))
+        })
         .item_class("rounded-md focus:bg-accent selected:font-medium disabled:opacity-50")
         .render_item(|item: &SelectEntry| {
             view()
@@ -206,6 +213,7 @@ fn downward_select(label: &'static str, content: impl IntoElement) -> SelectElem
         )
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 pub(crate) fn select(
     label: &'static str,
     items: Vec<(&'static str, &'static str)>,
@@ -290,6 +298,7 @@ pub(crate) fn provider_select(
         })
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
 pub(crate) fn model_select(
     models: impl Fn() -> Vec<String> + 'static,
     value: impl Fn() -> String + Copy + 'static,
@@ -368,7 +377,10 @@ pub(crate) fn checkbox(
         .child(text(label).text_size(px(13.0)))
 }
 
-#[cfg(test)]
+#[cfg(all(
+    test,
+    any(target_os = "macos", target_os = "linux", target_os = "windows")
+))]
 mod tests {
     use super::*;
     use nsh_core::platform::{Idiom, Os};

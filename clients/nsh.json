@@ -1,0 +1,11 @@
+{
+  "name": "BabelDOC Studio",
+  "id": "app.babeldoc.studio.remote",
+  "version": "0.2.0",
+  "build": 18,
+  "rust": "..",
+  "root": "RemoteApp",
+  "theme": "../theme.json",
+  "appearance": "system",
+  "icon": "../assets/icon/AppIcon.png"
+}

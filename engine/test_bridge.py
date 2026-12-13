@@ -24,6 +24,17 @@ def request(action, base_url="http://127.0.0.1:1/v1", key="", model="local-test"
     return result.returncode, events
 
 
+class ProgressLabelTests(unittest.TestCase):
+    def test_term_counts_are_part_local(self):
+        self.assertEqual(bridge.pdf_progress_stage({"stage": "Automatic Term Extraction",
+            "stage_current": 352, "stage_total": 473, "part_index": 1, "total_parts": 13}),
+            "第 1/13 段 · 自动提取术语（本阶段 74%）")
+        self.assertEqual(bridge.pdf_progress_stage({"stage": "Typesetting"}), "排版")
+        self.assertEqual(bridge.pdf_progress_stage({"stage": "Future stage"}), "Future stage")
+        self.assertEqual(bridge.pdf_progress_stage({"stage": "Translate Paragraphs",
+            "stage_current": 9, "stage_total": 8}), "翻译正文（本阶段 100%）")
+
+
 class ModelEndpoint(BaseHTTPRequestHandler):
     received = []
 
